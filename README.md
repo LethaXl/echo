@@ -4,15 +4,17 @@
 
 ---
 
-**Echo** is a movie and TV discovery and simulated subscription platform developed for **CPS714 Software Project Management** at Toronto Metropolitan University.
+**Echo** is a movie and TV discovery and simulated subscription platform developed as a university software project at Toronto Metropolitan University during Fall 2026.
 
-The project is built by a team of three using Agile Scrum, with Jira for sprint planning and task tracking and GitHub for version control.
+The project was developed by a team of three using Agile Scrum, with Jira for sprint planning and task tracking and GitHub for version control and collaboration.
 
 Visitors can browse and search movies and TV shows, explore title details and use Start an Echo to follow one title into the next. Echo+ is the premium subscription tier: it unlocks the simulated viewer and Cave, where members keep their watchlist, viewing status and ratings. Administrators manage content, plans and user accounts from the Admin Panel.
 
-**Live website:** https://echo-watch.vercel.app/
+**Live Website:** https://echo-watch.vercel.app/
 
-> **Note:** Echo is a course project. Subscriptions and video playback are simulated. No real payments are processed and no actual video streaming occurs.
+**Project Report:** [View the Full Project Report (PDF)](docs/Echo_Project_Report.pdf)
+
+> **Note:** Echo is an academic software project. Subscriptions and video playback are simulated. No real payments are processed and no actual video streaming occurs.
 
 ## Tech Stack
 
@@ -81,9 +83,33 @@ The design tokens are defined in `src/app/globals.css` using Tailwind CSS v4. Sh
 
 ## Project Management
 
-Echo is developed as part of CPS714 using the Scrum framework.
+Echo was developed using the Agile Scrum framework, beginning with an initial planning sprint followed by four development sprints.
 
-The team works in sprints, with user stories organized and tracked through Jira and code managed through GitHub. Each sprint includes planning, development, testing and a review of completed work. Echo was completed over four sprints.
+The team used Jira to manage the Product Backlog, prioritize user stories, assign responsibilities and track sprint progress. GitHub was used for version control and collaboration, while Discord supported team communication.
+
+Throughout development, the team maintained sprint documentation, Gantt charts, burndown charts, risk registers and meeting minutes.
+
+
+## Project Report
+
+Our team produced a comprehensive 22-page project report documenting the complete software development and project management lifecycle of Echo, from initial planning to final deployment.
+
+The report covers:
+
+- Project overview, objectives, scope and requirements
+- Team organization and Agile Scrum methodology
+- Product Backlog, prioritization and sprint planning
+- Sprint execution and completed deliverables
+- Burndown charts, Gantt charts and progress tracking
+- System architecture and technical implementation
+- Testing and quality assurance
+- Risk and change management
+- Final deployment and project closure
+- Team retrospectives, lessons learned and recommendations
+
+The report provides a detailed overview of how Echo was planned, developed, tested and delivered as a collaborative software project.
+
+**[Read the Full Project Report (PDF)](docs/Echo_Project_Report.pdf)**
 
 ## Getting Started
 
@@ -144,6 +170,8 @@ src/
 
 supabase/             # Database migrations, RLS policies and setup notes
 public/               # Logos and static assets
+docs/                 # Project documentation
+└── Echo_Project_Report.pdf
 ```
 
 ## Deployment
