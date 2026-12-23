@@ -7,6 +7,9 @@ import { parseRouteNumber, watchMovieHref } from "@/lib/media-routes";
 import { hasEchoPlus } from "@/lib/subscriptions/queries";
 import { getMovieDetails } from "@/lib/tmdb/details";
 import { movieViewerContent, requireSignedIn } from "@/lib/viewer/queries";
+import { resumePosition } from "@/lib/viewing-progress/model";
+import { getMovieProgress } from "@/lib/viewing-progress/queries";
+import { getTitleViewingStatus } from "@/lib/viewing-status/queries";
 
 type WatchMoviePageProps = PageProps<"/watch/movie/[id]">;
 
@@ -35,6 +38,16 @@ export default async function WatchMoviePage({ params, searchParams }: WatchMovi
     searchParams,
   ]);
   const content = movieViewerContent(movie);
+  const [progress, viewing] = echoPlus
+    ? await Promise.all([
+        getMovieProgress(movie.tmdbId),
+        getTitleViewingStatus({ tmdbId: movie.tmdbId, mediaType: "movie" }),
+      ])
+    : [null, { status: null }];
+  const startAt =
+    viewing.status === "completed" || progress?.completed
+      ? 0
+      : resumePosition(progress, content.runtimeSeconds);
 
   if (!echoPlus) {
     return (
@@ -49,7 +62,7 @@ export default async function WatchMoviePage({ params, searchParams }: WatchMovi
 
   return (
     <ViewerFrame backHref={content.detailsHref} backLabel={content.detailsLabel}>
-      <SimulatedPlayer key={content.key} content={content} autoplay={autoplay === "1"} />
+      <SimulatedPlayer key={content.key} content={content} autoplay={autoplay === "1"} startAt={startAt} />
     </ViewerFrame>
   );
 }

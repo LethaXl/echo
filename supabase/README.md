@@ -17,6 +17,7 @@ For a new Supabase project, apply these migrations in order. For an existing pro
 9. `20261108000000_plan_management.sql` (US-58 to US-60): plan availability, editable benefits and prices, the Free plan row and subscription price snapshots. The app needs this one. See [Plan management](#plan-management-us-58-to-us-60).
 10. `20261109000000_content_management.sql` (US-50 to US-57): managed titles, seasons and episodes with admin edits and hidden status. See [Content management](#content-management-us-50-to-us-57).
 11. `20261110000000_user_management.sql` (US-61 to US-65): account deactivation and the admin-only account functions. See [User management](#user-management-us-61-to-us-65).
+12. `20261223000000_viewing_progress.sql`: movie and episode playback progress, owner-only Echo+ policies, and `save_viewing_progress()` so older writes cannot overwrite newer ones. Existing `viewing_status` rows are preserved.
 
 ### Echo Wave Ratings verification
 
@@ -36,7 +37,7 @@ Manually verify:
 
 After applying the migrations in the order above, verify Viewing Status as described below. No additional environment variables or subscription setup are needed.
 
-The UI's **Completed** label maps to the existing database value `completed`; **Watching** maps to `watching`. Clear status deletes only that user's `viewing_status` row, leaving Watchlist untouched. Opening or finishing the simulated viewer does not write a status. Rows remain stored after Echo+ expiry and become accessible again on resubscription. Existing TV episode/season fields are preserved when updating a title's status.
+The UI's **Completed** label maps to the existing database value `completed`; **Watching** maps to `watching`. Clear status deletes only that user's `viewing_status` row, leaving Watchlist untouched. Opening the simulated viewer does not write a status; after one second of playback, progress tracking may mark the title Watching or Completed. Manual status changes still work. Rows remain stored after Echo+ expiry and become accessible again on resubscription. Existing TV episode/season fields are preserved when updating a title's status.
 
 Manually verify movie and TV status changes on detail pages and Viewing Activity cards; the Viewing Status tab's All/Watching/Completed counts and search; direct Completed marking; clear without changing Watchlist; refresh/relogin persistence; Free/expired-account denial and two-account isolation. Using authenticated clients with the publishable key, also verify RLS denies Free users' reads/writes/clears and rejects another user's IDs. SQL Editor's privileged role bypasses these policies and is not a valid isolation test.
 
@@ -70,6 +71,7 @@ Schema after applying all migrations:
 | `subscriptions` | Simulated Echo+ subscriptions | Owner reads; changes only via functions below |
 | `watchlist` | Saved titles | Echo+ owner reads, adds, removes (after `20261024010000_watchlist_echo_plus.sql`) |
 | `viewing_status` | Watching / Completed titles | Echo+ owner only after `20261024020000_viewing_status_echo_plus.sql` |
+| `viewing_progress` | Playback position and completion for movies and individual episodes | Echo+ owner only after `20261223000000_viewing_progress.sql` |
 | `ratings` | Personal 1–5 Echo Wave rating per title | Echo+ owner only after `20261024030000_echo_wave_ratings.sql`; public aggregates via `get_rating_summary` |
 
 Database functions (call with `supabase.rpc(...)`):
@@ -83,6 +85,7 @@ These three refuse plans that are unavailable (`ES004`) or whose price differs f
 - `resume_subscription()`: undo a pending switch, cancellation or downgrade
 - `sync_my_subscription()`: apply any renewal or expiry that's due on the current user's subscription
 - `has_active_subscription()`: whether the current user has Echo+
+- `save_viewing_progress(...)`: upserts one movie or episode progress row and ignores a write older than the stored `client_updated_at`
 - `get_rating_summary(p_tmdb_id, p_media_type)`: average rating and count, without exposing who rated
 - `delete_own_account()`: deletes the current user and all their data
 - `is_admin()`: whether the current user is an admin

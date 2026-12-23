@@ -101,7 +101,10 @@ export default function MediaCard({
               </span>
             </>
           )}
-          <span>{mediaType.label}</span>
+          <span title={mediaType.label} className="flex items-center gap-1">
+            <mediaType.Icon className="size-3.5" />
+            <span>{mediaType.label}</span>
+          </span>
           {showTmdbRating && item.tmdbRating !== null && (
             <span className={`ml-auto flex items-center gap-1 text-foreground/80 tabular-nums max-md:mr-2 max-md:gap-0.5 max-md:shrink-0 ${showMobileTmdbRating ? "" : "max-md:hidden"}`}>
               <StarIcon className="size-3 text-accent" />

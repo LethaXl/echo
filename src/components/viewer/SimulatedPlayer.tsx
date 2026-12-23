@@ -26,6 +26,7 @@ import ViewerBackdrop from "@/components/viewer/ViewerBackdrop";
 import SeekBar from "@/components/viewer/SeekBar";
 import useMobileFullscreen from "@/components/viewer/useMobileFullscreen";
 import useAutoHideControls from "@/components/viewer/useAutoHideControls";
+import useViewingProgress from "@/components/viewer/useViewingProgress";
 import { formatRuntime } from "@/lib/format";
 import { formatPlaybackTime } from "@/lib/viewer/time";
 import type { UpNext, ViewerContent } from "@/lib/viewer/types";
@@ -45,13 +46,14 @@ const noSubscription = () => () => {};
  * One simulated second per real second. The clock measures elapsed time from when play started
  * rather than counting ticks, so it doesn't drift if the browser delays the interval.
  */
-function usePlayback(duration: number, autoplay: boolean) {
+function usePlayback(duration: number, autoplay: boolean, startAt = 0) {
+  const initial = Math.min(duration, Math.max(0, startAt));
   const [playing, setPlaying] = useState(autoplay);
   // Whole seconds, for display; re-renders at most once a second while playing.
-  const [position, setPosition] = useState(0);
+  const [position, setPosition] = useState(Math.floor(initial));
   // Bumped when the position jumps (seek, restart) so a running clock restarts from there.
   const [jumps, setJumps] = useState(0);
-  const exactRef = useRef(0);
+  const exactRef = useRef(initial);
   const clockRef = useRef<{ from: number; startedAt: number } | null>(null);
 
   useEffect(() => {
@@ -109,6 +111,13 @@ function usePlayback(duration: number, autoplay: boolean) {
     },
     skip(seconds: number) {
       if (jumpTo(exactRef.current + seconds) >= duration) setPlaying(false);
+    },
+    exact() {
+      if (!clockRef.current) return exactRef.current;
+      return Math.min(
+        duration,
+        clockRef.current.from + (performance.now() - clockRef.current.startedAt) / 1000,
+      );
     },
   };
 }
@@ -264,13 +273,16 @@ function FinishedPanel({
 export default function SimulatedPlayer({
   content,
   autoplay,
+  startAt = 0,
 }: {
   content: ViewerContent;
   autoplay: boolean;
+  startAt?: number;
 }) {
   const duration = content.runtimeSeconds;
-  const playback = usePlayback(duration, autoplay);
+  const playback = usePlayback(duration, autoplay, startAt);
   const { playing, position, completed } = playback;
+  useViewingProgress(content, playback);
   const containerRef = useRef<HTMLDivElement>(null);
   const controls = useAutoHideControls(containerRef, playing);
   const mobileFullscreen = useMobileFullscreen(containerRef, content.key);

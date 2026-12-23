@@ -8,12 +8,19 @@ import Watchlist from "@/components/watchlist/Watchlist";
 import WatchlistRetry from "@/components/watchlist/WatchlistRetry";
 import { getWatchlistAccess } from "@/lib/watchlist/access";
 import { getWatchlist } from "@/lib/watchlist/queries";
-import { getViewingActivity } from "@/lib/viewing-status/queries";
 import ViewingActivity from "@/components/viewing-status/ViewingActivity";
 import RatedTitles from "@/components/ratings/RatedTitles";
 import { getRatedTitles } from "@/lib/ratings/queries";
+import { getViewingLibrary } from "@/lib/viewing-progress/cards";
 
 export const metadata: Metadata = { title: "Cave", robots: { index: false, follow: false } };
+
+function parseCaveTab(tab: string | string[] | undefined): CaveTab {
+  if (tab === "ratings") return "ratings";
+  if (tab === "watching" || tab === "viewing") return "watching";
+  if (tab === "completed") return "completed";
+  return "watchlist";
+}
 
 async function CaveLibrary({ tab }: { tab: CaveTab }) {
   // cookies() in the existing auth utility keeps this content request-specific.
@@ -30,7 +37,7 @@ async function CaveLibrary({ tab }: { tab: CaveTab }) {
           Make more room for what you love.
         </h2>
         <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-          <EchoPlus /> unlocks your Watchlist, Viewing Status, Ratings and simulated viewing.
+          <EchoPlus /> unlocks your Watchlist, Watching, Completed, Ratings and simulated viewing.
           Save movies and shows for later, and keep your favourites close.
         </p>
         <p className="mt-2 text-sm text-muted">Already saved a few? Your titles stay here for when you subscribe again.</p>
@@ -44,9 +51,9 @@ async function CaveLibrary({ tab }: { tab: CaveTab }) {
     const ratings = await getRatedTitles();
     return ratings.ok ? <RatedTitles key={access.userId} items={ratings.items} /> : <CaveDataError tab={tab} />;
   }
-  if (tab === "viewing") {
-    const activity = await getViewingActivity();
-    return activity.ok ? <ViewingActivity key={access.userId} items={activity.items} /> : <CaveDataError tab={tab} />;
+  if (tab === "watching" || tab === "completed") {
+    const library = await getViewingLibrary(tab);
+    return library.ok ? <ViewingActivity key={access.userId} items={library.items} collection={tab} /> : <CaveDataError tab={tab} />;
   }
 
   const result = await getWatchlist();
@@ -55,9 +62,11 @@ async function CaveLibrary({ tab }: { tab: CaveTab }) {
 }
 
 function CaveDataError({ tab }: { tab: CaveTab }) {
+  const label =
+    tab === "ratings" ? "ratings" : tab === "watching" ? "watching titles" : tab === "completed" ? "completed titles" : "watchlist";
   return (
     <section className="py-10">
-      <h2 className="text-lg font-semibold tracking-tight">Your {tab === "ratings" ? "ratings" : tab === "viewing" ? "viewing activity" : "watchlist"} couldn&apos;t be loaded.</h2>
+      <h2 className="text-lg font-semibold tracking-tight">Your {label} couldn&apos;t be loaded.</h2>
       <p role="alert" className="mt-2 mb-5 text-sm text-muted">Please try again in a moment. Your library hasn&apos;t been changed.</p>
       <WatchlistRetry />
     </section>
@@ -66,7 +75,8 @@ function CaveDataError({ tab }: { tab: CaveTab }) {
 
 export default async function CavePage({ searchParams }: PageProps<"/cave">) {
   const params = await searchParams;
-  const tab: CaveTab = params.tab === "ratings" ? "ratings" : params.tab === "viewing" ? "viewing" : "watchlist";
+  if (params.tab === "viewing") redirect("/cave?tab=watching");
+  const tab = parseCaveTab(params.tab);
   return (
     <CaveShell tab={tab}>
       <Suspense key={tab} fallback={<WatchlistSkeleton />}>

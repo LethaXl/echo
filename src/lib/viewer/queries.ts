@@ -32,6 +32,8 @@ function runtime(minutes: number | null | undefined, fallback: number) {
 export function movieViewerContent(movie: MovieDetails): ViewerContent {
   return {
     key: `movie-${movie.tmdbId}`,
+    tmdbId: movie.tmdbId,
+    mediaType: "movie",
     title: movie.title,
     episode: null,
     backdrop: { path: movie.backdropPath ?? movie.posterPath, size: "w1280" },
@@ -95,6 +97,8 @@ export async function getEpisodeViewer(
     status: "ok",
     content: {
       key: `tv-${show.tmdbId}-${seasonNumber}-${episodeNumber}`,
+      tmdbId: show.tmdbId,
+      mediaType: "tv",
       title: show.title,
       episode: { seasonNumber, episodeNumber, name: episode.name },
       backdrop: episode.stillPath

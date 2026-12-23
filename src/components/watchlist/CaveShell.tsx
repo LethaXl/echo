@@ -12,9 +12,19 @@ export function WatchlistSkeleton() {
 }
 
 /** No auth or network work here: the shell also serves as the prefetched loading UI. */
-export type CaveTab = "watchlist" | "viewing" | "ratings";
+export type CaveTab = "watchlist" | "watching" | "completed" | "ratings";
+
+const CAVE_SECTIONS = [
+  { key: "watchlist", label: "Watchlist", href: "/cave" },
+  { key: "watching", label: "Watching", href: "/cave?tab=watching" },
+  { key: "completed", label: "Completed", href: "/cave?tab=completed" },
+  { key: "ratings", label: "My Ratings", href: "/cave?tab=ratings" },
+] as const;
 
 export default function CaveShell({ children, tab = "watchlist" }: { children: ReactNode; tab?: CaveTab }) {
+  const sectionId =
+    tab === "watchlist" ? "watchlist" : tab === "watching" ? "watching" : tab === "completed" ? "completed" : "my-ratings";
+
   return (
     <div data-layout="wide" className="pt-2 pb-8">
       <PageHeader
@@ -22,20 +32,16 @@ export default function CaveShell({ children, tab = "watchlist" }: { children: R
         title="A place to call your own."
         description="Your watchlist, your ratings and everything worth revisiting."
       />
-      <nav aria-label="Cave sections" className="mt-6 flex flex-wrap items-center gap-x-7 max-md:flex-nowrap max-md:gap-x-5 max-md:overflow-x-auto max-md:whitespace-nowrap border-b border-line text-[15px]">
-        {([
-          { key: "watchlist", label: "Watchlist", href: "/cave" },
-          { key: "viewing", label: "Viewing Status", href: "/cave?tab=viewing" },
-          { key: "ratings", label: "My Ratings", href: "/cave?tab=ratings" },
-        ] as const).map((section) => (
+      <nav aria-label="Cave sections" className="mt-6 flex flex-wrap items-center gap-x-7 max-md:w-full max-md:flex-nowrap max-md:justify-between max-md:gap-x-1 max-md:overflow-x-hidden border-b border-line text-[15px] max-md:text-[13px]">
+        {CAVE_SECTIONS.map((section) => (
           <Link key={section.key} href={section.href} scroll={false} aria-current={tab === section.key ? "page" : undefined}
-            className={`flex h-11 max-md:shrink-0 items-center gap-2 border-b-2 transition-colors ${tab === section.key ? "border-accent font-semibold text-foreground" : "border-transparent font-medium text-muted hover:text-foreground"}`}>
-            <span aria-hidden="true" className={`size-1.5 rounded-full ${tab === section.key ? "bg-accent" : "bg-muted/50"}`} />
-            {section.label}
+            className={`flex h-11 items-center gap-2 max-md:min-w-0 max-md:flex-1 max-md:justify-center max-md:gap-1 border-b-2 transition-colors ${tab === section.key ? "border-accent font-semibold text-foreground" : "border-transparent font-medium text-muted hover:text-foreground"}`}>
+            <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full max-md:hidden ${tab === section.key ? "bg-accent" : "bg-muted/50"}`} />
+            <span className="max-md:truncate">{section.label}</span>
           </Link>
         ))}
       </nav>
-      <div id={tab === "watchlist" ? "watchlist" : tab === "viewing" ? "viewing-status" : "my-ratings"} className="scroll-mt-6">{children}</div>
+      <div id={sectionId} className="scroll-mt-6">{children}</div>
     </div>
   );
 }

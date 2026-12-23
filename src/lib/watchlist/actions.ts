@@ -33,6 +33,7 @@ export async function setWatchlistSaved(tmdbId: number, mediaType: MediaType, sa
   } catch {
     return { ok: false, message: "We couldn't reach your watchlist. Please try again." };
   }
+  revalidatePath("/");
   revalidatePath("/cave");
   revalidatePath(`/${mediaType}/${tmdbId}`);
   return { ok: true, message: saved ? "Added to your watchlist." : "Removed from your watchlist." };
