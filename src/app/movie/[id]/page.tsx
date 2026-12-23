@@ -7,6 +7,7 @@ import { formatCalendarDate, formatLanguage, formatRuntime } from "@/lib/format"
 import { parseRouteNumber, watchMovieHref } from "@/lib/media-routes";
 import { hasEchoPlus } from "@/lib/subscriptions/queries";
 import { getMovieDetails } from "@/lib/tmdb/details";
+import { getTitlePlaybackCta } from "@/lib/viewing-progress/cards";
 import type { MovieDetails } from "@/types/media";
 
 async function loadMovie(params: PageProps<"/movie/[id]">["params"]): Promise<MovieDetails> {
@@ -45,6 +46,9 @@ function movieFacts(movie: MovieDetails): TitleFact[] {
 // US-10 View Content Details (movies)
 export default async function MoviePage({ params }: PageProps<"/movie/[id]">) {
   const [movie, echoPlus] = await Promise.all([loadMovie(params), hasEchoPlus()]);
+  const playback = echoPlus
+    ? await getTitlePlaybackCta({ tmdbId: movie.tmdbId, mediaType: "movie" })
+    : { href: watchMovieHref(movie.tmdbId), label: "Watch Now", hint: null };
   const meta = [
     movie.year?.toString(),
     movie.runtime ? formatRuntime(movie.runtime) : undefined,
@@ -60,10 +64,12 @@ export default async function MoviePage({ params }: PageProps<"/movie/[id]">) {
           meta={meta}
           facts={movieFacts(movie)}
           hasEchoPlus={echoPlus}
-          watchHref={watchMovieHref(movie.tmdbId)}
+          watchHref={playback.href}
+          watchLabel={playback.label}
+          watchHint={playback.hint}
         />
       </div>
-      <div className="mt-18 max-md:hidden">
+      <div className="mt-8 max-md:hidden">
         <CastList cast={movie.cast} />
       </div>
     </div>

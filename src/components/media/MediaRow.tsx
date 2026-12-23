@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { ChevronDownIcon, EchoWaveIcon } from "@/components/icons";
 import MediaCard from "@/components/media/MediaCard";
 import scrollStyles from "./MobileScroll.module.css";
@@ -15,6 +16,8 @@ type MediaRowProps = {
   ranked?: boolean;
   /** Turn off when the row's title already says whether it's movies or TV. */
   showMediaType?: boolean;
+  /** Optional Cave link shown opposite the heading. */
+  viewAllHref?: string;
 };
 
 // --cols is how many cards fit across the row.
@@ -26,6 +29,7 @@ export default function MediaRow({
   items,
   ranked = false,
   showMediaType = true,
+  viewAllHref,
 }: MediaRowProps) {
   const headingId = useId();
   const scrollerRef = useRef<HTMLUListElement>(null);
@@ -74,10 +78,17 @@ export default function MediaRow({
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="mb-4 flex items-center gap-2 text-xl font-semibold tracking-tight">
-        {title}
-        {echoMark && <EchoWaveIcon className="size-4 text-accent" />}
-      </h2>
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h2 id={headingId} className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          {title}
+          {echoMark && <EchoWaveIcon className="size-4 text-accent" />}
+        </h2>
+        {viewAllHref && (
+          <Link href={viewAllHref} className="text-sm font-medium text-muted transition-colors hover:text-accent">
+            View All
+          </Link>
+        )}
+      </div>
 
       {items && items.length > 0 ? (
         <div className="group/row relative">

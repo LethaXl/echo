@@ -23,9 +23,19 @@ type TitleHeroProps = {
   hasEchoPlus: boolean;
   /** The simulated viewer; it checks subscription access itself. */
   watchHref: string;
+  watchLabel?: string;
+  watchHint?: string | null;
 };
 
-export default async function TitleHero({ title, meta, facts, hasEchoPlus, watchHref }: TitleHeroProps) {
+export default async function TitleHero({
+  title,
+  meta,
+  facts,
+  hasEchoPlus,
+  watchHref,
+  watchLabel = "Watch Now",
+  watchHint = null,
+}: TitleHeroProps) {
   const mediaType = MEDIA_TYPES[title.mediaType];
   const access = await getWatchlistAccess();
   const isGuest = access.status === "guest";
@@ -93,7 +103,7 @@ export default async function TitleHero({ title, meta, facts, hasEchoPlus, watch
           {!isGuest && (
             <ButtonLink href={watchHref} size="lg" className={styles.primary}>
               <PlayIcon className="size-4" />
-              Watch now
+              {watchLabel}
             </ButtonLink>
           )}
           <div className="contents" data-title-action="watchlist"><TitleWatchlist item={title} /></div>
@@ -102,6 +112,9 @@ export default async function TitleHero({ title, meta, facts, hasEchoPlus, watch
             {hasEchoPlus ? <TitleRating item={title} /> : <EchoPlusAccess hasEchoPlus={false} />}
           </div>
         </div>
+        {!isGuest && watchHint && (
+          <p className="mt-3 text-sm text-muted">{watchHint}</p>
+        )}
 
         {!isGuest && !hasEchoPlus && (
           <div className="mt-6 max-md:mt-3">
@@ -113,13 +126,13 @@ export default async function TitleHero({ title, meta, facts, hasEchoPlus, watch
           {title.tagline && (
             <p className="mb-3 text-xl max-md:mb-2 max-md:text-base text-foreground/65 italic">{title.tagline}</p>
           )}
-          <p className="text-[1.0625rem] leading-[1.6] max-md:text-[15px] max-md:leading-relaxed font-normal text-foreground/80">
+          <p className="text-[1.0625rem] leading-[1.6] max-md:text-sm max-md:leading-relaxed font-normal text-foreground/80">
             {title.overview ?? "No overview is available for this title yet."}
           </p>
         </div>
 
         {title.cast.length > 0 && (
-          <div className="mt-6 md:hidden">
+          <div className="mt-1 md:hidden">
             <CastList cast={title.cast} headingId="mobile-cast-heading" />
           </div>
         )}

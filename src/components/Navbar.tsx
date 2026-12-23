@@ -28,7 +28,7 @@ export default async function Navbar() {
   const firstName = profileName?.trim().split(/\s+/)[0] || "Account";
 
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <nav className="mx-auto flex h-20 w-full max-w-[96rem] items-center justify-between px-10 max-md:hidden">
         <div className="flex items-center gap-14">
           <Link href="/" className="flex rounded-sm">

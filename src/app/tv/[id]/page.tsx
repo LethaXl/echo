@@ -9,6 +9,7 @@ import { parseRouteNumber, watchShowHref } from "@/lib/media-routes";
 import { hasEchoPlus } from "@/lib/subscriptions/queries";
 import { parseYear } from "@/lib/tmdb/catalogue";
 import { getTvShowDetails } from "@/lib/tmdb/details";
+import { getTitlePlaybackCta } from "@/lib/viewing-progress/cards";
 import type { TvShowDetails } from "@/types/media";
 
 const FINISHED_STATUSES = new Set(["Ended", "Canceled"]);
@@ -63,6 +64,9 @@ function showFacts(show: TvShowDetails): TitleFact[] {
 // US-10 View Content Details (TV shows), with US-11 View Show Seasons
 export default async function TvShowPage({ params }: PageProps<"/tv/[id]">) {
   const [show, echoPlus] = await Promise.all([loadShow(params), hasEchoPlus()]);
+  const playback = echoPlus
+    ? await getTitlePlaybackCta({ tmdbId: show.tmdbId, mediaType: "tv" })
+    : { href: watchShowHref(show.tmdbId), label: "Watch Now", hint: null };
   const meta = [
     airYears(show),
     show.seasonCount > 0
@@ -80,10 +84,12 @@ export default async function TvShowPage({ params }: PageProps<"/tv/[id]">) {
           meta={meta}
           facts={showFacts(show)}
           hasEchoPlus={echoPlus}
-          watchHref={watchShowHref(show.tmdbId)}
+          watchHref={playback.href}
+          watchLabel={playback.label}
+          watchHint={playback.hint}
         />
       </div>
-      <div className="mt-18 flex flex-col gap-18 max-md:mt-8 max-md:gap-8">
+      <div className="mt-8 flex flex-col gap-18 max-md:mt-4 max-md:gap-8">
         <div className="contents max-md:hidden">
           <CastList cast={show.cast} />
         </div>

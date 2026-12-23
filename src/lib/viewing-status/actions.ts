@@ -34,9 +34,15 @@ export async function setViewingStatus(tmdbId: number, mediaType: MediaType, sta
           { onConflict: "user_id,tmdb_id,media_type" },
         );
     if (error) return { ok: false, message: "Viewing status couldn't be updated. Please try again." };
+    // Manual completion keeps resume from jumping back into an unfinished position.
+    if (status === "completed") {
+      await db.from("viewing_progress").update({ completed: true })
+        .eq("user_id", user.id).eq("tmdb_id", tmdbId).eq("media_type", mediaType);
+    }
   } catch {
     return { ok: false, message: "We couldn't reach your viewing activity. Please try again." };
   }
+  revalidatePath("/");
   revalidatePath("/cave");
   revalidatePath(`/${mediaType}/${tmdbId}`);
   return { ok: true, message: status === null ? "Viewing status cleared." : "Viewing status saved." };

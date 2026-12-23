@@ -5,12 +5,25 @@ import ViewerFrame, { ViewerScreen } from "@/components/viewer/ViewerFrame";
 import { parseRouteNumber, titleHref, watchEpisodeHref } from "@/lib/media-routes";
 import { getTvShowDetails } from "@/lib/tmdb/details";
 import { getFirstEpisode } from "@/lib/viewer/queries";
+import { getResumeEpisode } from "@/lib/viewing-progress/show";
+import { getWatchlistAccess } from "@/lib/watchlist/access";
+import { getTitleViewingStatus } from "@/lib/viewing-status/queries";
 
-// "Watch now" on a show opens its first available episode; that page checks access.
+// "Watch now" resumes an unfinished episode when possible; otherwise it opens the first available one.
 export default async function WatchShowPage({ params }: PageProps<"/watch/tv/[id]">) {
   const showId = parseRouteNumber((await params).id);
   const show = showId === null ? null : await getTvShowDetails(showId);
   if (!show) notFound();
+
+  const access = await getWatchlistAccess();
+  const viewing = access.status === "member"
+    ? await getTitleViewingStatus({ tmdbId: show.tmdbId, mediaType: "tv" })
+    : { status: null };
+  const resume =
+    access.status === "member" && viewing.status !== "completed" ? await getResumeEpisode(show) : null;
+  if (resume) {
+    redirect(watchEpisodeHref(show.tmdbId, resume.seasonNumber, resume.episodeNumber));
+  }
 
   const first = await getFirstEpisode(show);
   if (first) {

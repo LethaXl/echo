@@ -15,6 +15,8 @@ export type UpNext = {
 export type ViewerContent = {
   /** Changes with the movie or episode, so playback never carries over. */
   key: string;
+  tmdbId: number;
+  mediaType: "movie" | "tv";
   title: string;
   episode: { seasonNumber: number; episodeNumber: number; name: string } | null;
   backdrop: ViewerImage;

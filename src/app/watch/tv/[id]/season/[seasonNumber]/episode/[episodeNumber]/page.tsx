@@ -10,6 +10,9 @@ import { parseRouteNumber, titleHref, watchEpisodeHref } from "@/lib/media-route
 import { hasEchoPlus } from "@/lib/subscriptions/queries";
 import { getTvShowDetails } from "@/lib/tmdb/details";
 import { getEpisodeViewer, requireSignedIn } from "@/lib/viewer/queries";
+import { resumePosition } from "@/lib/viewing-progress/model";
+import { getEpisodeProgress } from "@/lib/viewing-progress/queries";
+import { getTitleViewingStatus } from "@/lib/viewing-status/queries";
 
 type WatchEpisodePageProps =
   PageProps<"/watch/tv/[id]/season/[seasonNumber]/episode/[episodeNumber]">;
@@ -86,9 +89,18 @@ export default async function WatchEpisodePage({ params, searchParams }: WatchEp
   }
 
   const { content } = viewer;
+  const [progress, viewing] = await Promise.all([
+    getEpisodeProgress(showId, seasonNumber, episodeNumber),
+    getTitleViewingStatus({ tmdbId: showId, mediaType: "tv" }),
+  ]);
+  // A completed episode restarts; a manually completed show does too until playback begins.
+  const startAt =
+    progress?.completed || viewing.status === "completed"
+      ? 0
+      : resumePosition(progress, content.runtimeSeconds);
   return (
     <ViewerFrame backHref={content.detailsHref} backLabel={content.detailsLabel}>
-      <SimulatedPlayer key={content.key} content={content} autoplay={autoplay === "1"} />
+      <SimulatedPlayer key={content.key} content={content} autoplay={autoplay === "1"} startAt={startAt} />
     </ViewerFrame>
   );
 }
