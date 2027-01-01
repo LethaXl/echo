@@ -23,7 +23,7 @@ export default function SeasonGrid({ show }: { show: TvShowDetails }) {
         <ul className="grid grid-cols-[repeat(auto-fill,9.5rem)] gap-x-6 gap-y-8 max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-5">
           {show.seasons.map((season) => (
             <li key={season.seasonNumber} className="max-md:min-w-0">
-              <Link
+              <Link prefetch={false}
                 href={seasonHref(show.tmdbId, season.seasonNumber)}
                 className="group block rounded-md"
               >

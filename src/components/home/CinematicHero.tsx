@@ -42,7 +42,7 @@ function inLoadWindow(slideIndex: number, active: number, length: number) {
 function HeroCredit({ slide }: { slide: HeroSlide }) {
   const Icon = MEDIA_TYPES[slide.mediaType].Icon;
   return (
-    <Link href={titleHref(slide)} className="max-w-[18rem] text-right transition-colors hover:text-accent">
+    <Link prefetch={false} href={titleHref(slide)} className="max-w-[18rem] text-right transition-colors hover:text-accent">
       <p className="flex items-center justify-end gap-1.5 text-xs leading-none font-semibold tracking-[0.08em] text-accent uppercase">
         <Icon className="size-3.5" />
         {MEDIA_TYPES[slide.mediaType].label}
@@ -246,12 +246,12 @@ export default function CinematicHero({
             Browse movies and shows, explore the details and discover where your next watch leads.
           </p>
           <div className="mt-7 flex items-center gap-3 max-md:mt-5 max-md:flex-wrap max-md:gap-2 max-[23rem]:flex-col max-[23rem]:items-stretch">
-            <ButtonLink href="/browse" size="lg" className="group max-md:px-4 max-md:whitespace-nowrap max-[23rem]:w-full">
+            <ButtonLink prefetch={false} href="/browse" size="lg" className="group max-md:px-4 max-md:whitespace-nowrap max-[23rem]:w-full">
               Start browsing
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </ButtonLink>
             {!echoPlus && (
-              <ButtonLink
+              <ButtonLink prefetch={false}
                 href="/plans"
                 variant="secondary"
                 size="lg"

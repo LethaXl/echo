@@ -55,7 +55,7 @@ export default function ContinueWatching({ items }: { items: ViewingCardItem[] }
         <h2 id={headingId} className="text-xl font-semibold tracking-tight">
           Continue Watching
         </h2>
-        <Link href="/cave?tab=watching" className="text-sm font-medium text-muted transition-colors hover:text-accent">
+        <Link prefetch={false} href="/cave?tab=watching" className="text-sm font-medium text-muted transition-colors hover:text-accent">
           View All
         </Link>
       </div>
@@ -77,7 +77,7 @@ export default function ContinueWatching({ items }: { items: ViewingCardItem[] }
                 className="w-[calc((100%-(var(--cols)-1)*1.25rem)/var(--cols))] shrink-0 snap-start max-md:w-[calc((100%-0.5rem)/1.35)]"
               >
                 <div className="relative aspect-video overflow-hidden rounded-md bg-elevated ring-1 ring-line">
-                  <Link href={`/${item.mediaType}/${item.tmdbId}`} aria-label={`View ${item.title}`} className="group absolute inset-0">
+                  <Link prefetch={false} href={`/${item.mediaType}/${item.tmdbId}`} aria-label={`View ${item.title}`} className="group absolute inset-0">
                     <TmdbImage
                       path={imagePath}
                       size={item.stillPath || item.backdropPath ? "w780" : "w342"}
@@ -88,7 +88,7 @@ export default function ContinueWatching({ items }: { items: ViewingCardItem[] }
                     />
                   </Link>
                   {showAction && (
-                    <Link
+                    <Link prefetch={false}
                       href={item.playback.href}
                       className="absolute bottom-2.5 left-1/2 z-10 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1 rounded-md bg-background/55 px-2 py-1 text-[11px] font-medium text-foreground ring-1 ring-line/70 backdrop-blur-sm transition-colors hover:bg-background/70 hover:ring-accent/50 max-md:bottom-2 max-md:px-1.5 max-md:text-[10px]"
                     >
@@ -97,7 +97,7 @@ export default function ContinueWatching({ items }: { items: ViewingCardItem[] }
                     </Link>
                   )}
                 </div>
-                <Link href={`/${item.mediaType}/${item.tmdbId}`} className="mt-2 block rounded-sm">
+                <Link prefetch={false} href={`/${item.mediaType}/${item.tmdbId}`} className="mt-2 block rounded-sm">
                   <h3 className="truncate text-sm font-medium text-foreground" title={item.title}>
                     {item.title}
                   </h3>

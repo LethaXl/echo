@@ -31,7 +31,7 @@ export default async function Navbar() {
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <nav className="mx-auto flex h-20 w-full max-w-[96rem] items-center justify-between px-10 max-md:hidden">
         <div className="flex items-center gap-14">
-          <Link href="/" className="flex rounded-sm">
+          <Link prefetch={false} href="/" className="flex rounded-sm">
             <Image
               src="/echo-logo.png"
               alt={APP_NAME}
@@ -67,18 +67,18 @@ export default async function Navbar() {
           <UserMenu firstName={firstName} isAdmin={isAdmin} />
         ) : (
           <div className="flex items-center gap-6">
-            <Link
+            <Link prefetch={false}
               href="/login"
               className="rounded-sm text-base font-medium text-muted transition-colors duration-150 hover:text-foreground"
             >
               Log In
             </Link>
-            <ButtonLink href="/register">Sign Up</ButtonLink>
+            <ButtonLink prefetch={false} href="/register">Sign Up</ButtonLink>
           </div>
         )}
       </nav>
       <nav aria-label="Mobile navigation" className="hidden h-16 items-center justify-between gap-3 px-4 max-md:flex">
-        <Link href="/" className="flex shrink-0 rounded-sm">
+        <Link prefetch={false} href="/" className="flex shrink-0 rounded-sm">
           <Image src="/echo-logo.png" alt={APP_NAME} width={447} height={160} className="h-9 w-auto" />
         </Link>
         {!deactivated && (
@@ -104,8 +104,8 @@ export default async function Navbar() {
               </ul>
               {!user && (
                 <div className="mt-3 grid gap-2 border-t border-line pt-3 max-md:grid-cols-1">
-                  <ButtonLink href="/login" variant="secondary" className="min-h-11 max-md:px-3 max-md:font-semibold">Log In</ButtonLink>
-                  <ButtonLink href="/register" className="min-h-11 max-md:px-3 max-md:font-semibold">Sign Up</ButtonLink>
+                  <ButtonLink prefetch={false} href="/login" variant="secondary" className="min-h-11 max-md:px-3 max-md:font-semibold">Log In</ButtonLink>
+                  <ButtonLink prefetch={false} href="/register" className="min-h-11 max-md:px-3 max-md:font-semibold">Sign Up</ButtonLink>
                 </div>
               )}
             </MobileNavigation>

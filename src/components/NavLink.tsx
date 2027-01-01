@@ -14,7 +14,7 @@ export default function NavLink({ href, label, mobile = false }: NavLinkProps) {
   const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <Link
+    <Link prefetch={false}
       href={href}
       aria-current={isActive ? "page" : undefined}
       className={`relative flex h-9 items-center rounded-sm font-medium transition-colors duration-150 ${

@@ -34,7 +34,7 @@ export default function CaveShell({ children, tab = "watchlist" }: { children: R
       />
       <nav aria-label="Cave sections" className="mt-6 flex flex-wrap items-center gap-x-7 max-md:w-full max-md:flex-nowrap max-md:justify-between max-md:gap-x-1 max-md:overflow-x-hidden border-b border-line text-[15px] max-md:text-[13px]">
         {CAVE_SECTIONS.map((section) => (
-          <Link key={section.key} href={section.href} scroll={false} aria-current={tab === section.key ? "page" : undefined}
+          <Link prefetch={false} key={section.key} href={section.href} scroll={false} aria-current={tab === section.key ? "page" : undefined}
             className={`flex h-11 items-center gap-2 max-md:min-w-0 max-md:flex-1 max-md:justify-center max-md:gap-1 border-b-2 transition-colors ${tab === section.key ? "border-accent font-semibold text-foreground" : "border-transparent font-medium text-muted hover:text-foreground"}`}>
             <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full max-md:hidden ${tab === section.key ? "bg-accent" : "bg-muted/50"}`} />
             <span className="max-md:truncate">{section.label}</span>

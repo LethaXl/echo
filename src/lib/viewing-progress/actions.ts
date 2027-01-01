@@ -1,6 +1,5 @@
-"use server";
+import "server-only";
 
-import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -16,11 +15,12 @@ const MISSING_PROGRESS_CODES = new Set(["PGRST202", "PGRST205", "42883", "42P01"
 async function upsertViewingStatus(tmdbId: number, mediaType: "movie" | "tv", status: ViewingStatus) {
   const db = await createClient();
   const user = await getCurrentUser();
-  if (!user) return;
-  await db.from("viewing_status").upsert(
+  if (!user) throw new Error("Missing session");
+  const { error } = await db.from("viewing_status").upsert(
     { user_id: user.id, tmdb_id: tmdbId, media_type: mediaType, status },
     { onConflict: "user_id,tmdb_id,media_type" },
   );
+  if (error) throw error;
 }
 
 async function syncTitleStatus(input: ProgressSaveInput) {
@@ -32,6 +32,7 @@ async function syncTitleStatus(input: ProgressSaveInput) {
   // Position-only saves keep the show Watching without reloading every season from TMDB.
   if (!input.completed) {
     const current = await getTitleViewingStatus({ tmdbId: input.tmdbId, mediaType: "tv" });
+    if (!current.ok) throw new Error("Viewing status unavailable");
     if (current.status !== "watching") await upsertViewingStatus(input.tmdbId, "tv", "watching");
     return;
   }
@@ -47,7 +48,7 @@ async function syncTitleStatus(input: ProgressSaveInput) {
   await upsertViewingStatus(input.tmdbId, "tv", summary.completed ? "completed" : "watching");
 }
 
-export async function savePlaybackProgress(input: ProgressSaveInput) {
+export async function savePlaybackProgress(input: unknown) {
   if (!validProgressSave(input)) return { ok: false, ignored: false };
   if (!isSupabaseConfigured()) return { ok: false, ignored: false };
 
@@ -77,10 +78,8 @@ export async function savePlaybackProgress(input: ProgressSaveInput) {
     // A stale request returns false and must not change viewing status.
     if (data === false) return { ok: true, ignored: true };
 
+    if (data !== true) return { ok: false, ignored: false };
     await syncTitleStatus(input);
-    revalidatePath("/");
-    revalidatePath("/cave");
-    revalidatePath(`/${input.mediaType}/${input.tmdbId}`);
     return { ok: true, ignored: false };
   } catch {
     return { ok: false, ignored: false };

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { savePlaybackProgress } from "@/lib/viewing-progress/actions";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   PROGRESS_SAVE_INTERVAL_MS,
   WATCH_START_SECONDS,
   reachedCompletion,
   type ProgressSaveInput,
 } from "@/lib/viewing-progress/model";
+import { ProgressQueue } from "@/lib/viewing-progress/save-queue";
 import type { ViewerContent } from "@/lib/viewer/types";
+import { progressSaved } from "./ProgressFreshness";
 
 type PlaybackSnapshot = {
   playing: boolean;
@@ -16,122 +17,95 @@ type PlaybackSnapshot = {
   exact: () => number;
 };
 
-function payload(
-  content: ViewerContent,
-  positionSeconds: number,
-  completed: boolean,
-): ProgressSaveInput {
-  return {
-    tmdbId: content.tmdbId,
-    mediaType: content.mediaType,
-    seasonNumber: content.episode?.seasonNumber ?? null,
-    episodeNumber: content.episode?.episodeNumber ?? null,
-    positionSeconds: Math.min(content.runtimeSeconds, Math.max(0, Math.round(positionSeconds))),
-    durationSeconds: content.runtimeSeconds,
-    completed,
-    clientUpdatedAt: new Date().toISOString(),
-  };
+async function persist(input: ProgressSaveInput, key: string) {
+  const response = await fetch("/api/viewing-progress", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    keepalive: true,
+    redirect: "error",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) return false;
+  const result = await response.json();
+  if (result?.ok !== true || typeof result.ignored !== "boolean") return false;
+  // A stale write is terminal too. Never retry it with a newer timestamp.
+  if (!result.ignored) progressSaved("/" + input.mediaType + "/" + input.tmdbId, key);
+  return true;
 }
 
-async function persist(input: ProgressSaveInput, keepalive: boolean) {
-  if (keepalive) {
-    try {
-      await fetch("/api/viewing-progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
-        keepalive: true,
-      });
-      return;
-    } catch {
-      // Fall through to the server action if the beacon-style request cannot start.
-    }
-  }
-  await savePlaybackProgress(input);
-}
-
-/** Saves resume points from the existing simulated player without writing on open. */
+// SimulatedPlayer is keyed by movie/episode. Its queue can finish draining
+// after unmount without reading playback state from the next episode.
 export default function useViewingProgress(content: ViewerContent, playback: PlaybackSnapshot) {
-  const started = useRef(false);
+  const [queue] = useState(() => new ProgressQueue((input) => persist(input, content.key)));
   const playedMs = useRef(0);
-  const lastPlayingAt = useRef<number | null>(null);
+  const playingSince = useRef<number | null>(null);
   const completed = useRef(false);
-  const lastSavedAt = useRef(0);
-  const playbackRef = useRef(playback);
-  const contentRef = useRef(content);
-  const saveRef = useRef<(force: boolean, keepalive: boolean) => void>(() => {});
+  const lastCheckpoint = useRef<number | null>(null);
 
-  useEffect(() => {
-    playbackRef.current = playback;
-    contentRef.current = content;
-    saveRef.current = (force, keepalive) => {
-      if (!started.current) return;
-      const current = contentRef.current;
-      const exact = playbackRef.current.exact();
-      if (reachedCompletion(exact, current.runtimeSeconds)) completed.current = true;
-      const now = Date.now();
-      if (!force && now - lastSavedAt.current < PROGRESS_SAVE_INTERVAL_MS) return;
-      lastSavedAt.current = now;
-      void persist(payload(current, exact, completed.current), keepalive);
-    };
+  const checkpoint = useEffectEvent((force: boolean) => {
+    const now = performance.now();
+    const elapsed = playedMs.current + (playingSince.current === null ? 0 : now - playingSince.current);
+    if (elapsed < WATCH_START_SECONDS * 1000) return;
+
+    const exact = playback.exact();
+    const crossing = !completed.current && reachedCompletion(exact, content.runtimeSeconds);
+    if (!force && !crossing && lastCheckpoint.current !== null &&
+        now - lastCheckpoint.current < PROGRESS_SAVE_INTERVAL_MS) return;
+
+    completed.current ||= crossing;
+    lastCheckpoint.current = now;
+    queue.save({
+      tmdbId: content.tmdbId,
+      mediaType: content.mediaType,
+      seasonNumber: content.episode?.seasonNumber ?? null,
+      episodeNumber: content.episode?.episodeNumber ?? null,
+      positionSeconds: Math.min(content.runtimeSeconds, Math.max(0, Math.round(exact))),
+      durationSeconds: content.runtimeSeconds,
+      completed: completed.current,
+    });
   });
 
   useEffect(() => {
-    started.current = false;
-    playedMs.current = 0;
-    lastPlayingAt.current = null;
-    completed.current = false;
-    lastSavedAt.current = 0;
-  }, [content.key]);
-
-  useEffect(() => {
-    if (playback.playing) {
-      lastPlayingAt.current = performance.now();
-      return;
+    if (playback.position === 0 && completed.current) {
+      completed.current = false;
+      playedMs.current = 0;
+      if (playingSince.current !== null) playingSince.current = performance.now();
+      lastCheckpoint.current = null;
     }
-    if (lastPlayingAt.current !== null) {
-      playedMs.current += performance.now() - lastPlayingAt.current;
-      lastPlayingAt.current = null;
-    }
-    if (started.current) saveRef.current(true, false);
-  }, [playback.playing]);
-
-  useEffect(() => {
-    if (!playback.playing) return;
-    const timer = window.setInterval(() => {
-      if (lastPlayingAt.current !== null) {
-        playedMs.current += performance.now() - lastPlayingAt.current;
-        lastPlayingAt.current = performance.now();
-      }
-      if (!started.current && playedMs.current >= WATCH_START_SECONDS * 1000) {
-        started.current = true;
-        saveRef.current(true, false);
-        return;
-      }
-      saveRef.current(false, false);
-    }, 250);
-    return () => window.clearInterval(timer);
-  }, [playback.playing, content.key]);
-
-  useEffect(() => {
-    if (playback.position === 0 && completed.current) completed.current = false;
-    if (reachedCompletion(playback.position, content.runtimeSeconds) && started.current) {
-      completed.current = true;
-      saveRef.current(true, false);
+    if (reachedCompletion(playback.position, content.runtimeSeconds) && !completed.current) {
+      checkpoint(false);
     }
   }, [playback.position, content.runtimeSeconds]);
 
   useEffect(() => {
-    const flush = () => saveRef.current(true, true);
-    const onHide = () => {
-      if (document.visibilityState === "hidden") flush();
+    if (!playback.playing) {
+      checkpoint(true);
+      return;
+    }
+    playingSince.current = performance.now();
+    const timer = window.setInterval(() => checkpoint(false), 250);
+    return () => {
+      window.clearInterval(timer);
+      if (playingSince.current !== null) playedMs.current += performance.now() - playingSince.current;
+      playingSince.current = null;
     };
+  }, [playback.playing]);
+
+  useEffect(() => {
+    const flush = () => checkpoint(true);
+    const onHide = () => {
+      if (document.hidden) flush();
+    };
+    const retry = () => queue.retry();
+    window.addEventListener("online", retry);
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", onHide);
     return () => {
       flush();
+      window.removeEventListener("online", retry);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onHide);
     };
-  }, [content.key]);
+  }, [queue]);
 }

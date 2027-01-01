@@ -136,10 +136,10 @@ export default function MediaCard({
   if (titleAction) {
     return (
       <div>
-        <Link href={titleHref(item)} aria-label={`View ${item.title}`} className="group relative block rounded-md">{poster}</Link>
+        <Link prefetch={false} href={titleHref(item)} aria-label={`View ${item.title}`} className="group relative block rounded-md">{poster}</Link>
         <div className="mt-2 flex items-center gap-2 max-md:mt-2.5 max-md:items-start">
           <div className="min-w-0 flex-1">
-            <Link href={titleHref(item)} className="block rounded-sm">{heading}</Link>
+            <Link prefetch={false} href={titleHref(item)} className="block rounded-sm">{heading}</Link>
             {metadata}
           </div>
           <div className="shrink-0">{titleAction}</div>
@@ -149,7 +149,7 @@ export default function MediaCard({
   }
 
   return (
-    <Link href={titleHref(item)} className="group relative block rounded-md">
+    <Link prefetch={false} href={titleHref(item)} className="group relative block rounded-md">
       {poster}
       {heading}
       {metadata}

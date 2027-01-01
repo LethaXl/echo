@@ -70,7 +70,7 @@ export default function EpisodeList({
               >
                 {watchable ? (
                   // US-32: the thumbnail opens the simulated viewer.
-                  <Link
+                  <Link prefetch={false}
                     href={watchEpisodeHref(showId, seasonNumber, episode.episodeNumber)}
                     aria-label={`Watch episode ${episode.episodeNumber}: ${episode.name}`}
                     className="group relative block self-start max-md:self-center rounded-md"

@@ -35,7 +35,7 @@ export default function WatchlistButton({ item, saved, compact = false, onSucces
   return (
     <div className={compact ? "relative" : undefined}>
       {!compact && saved ? (
-        <Link
+        <Link prefetch={false}
           href="/cave#watchlist"
           className={`${justSaved ? "watchlist-save-confirmation" : ""} inline-flex h-11 min-w-48 items-center justify-center rounded-md border border-accent/60 bg-transparent px-6 text-sm font-semibold text-foreground transition-colors duration-200 hover:border-accent hover:bg-elevated motion-reduce:transition-none`}
         >

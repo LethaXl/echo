@@ -3,7 +3,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 
 export default function DetailsBackLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={href}
       className="group -mx-1 inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm text-muted transition-colors duration-150 hover:text-accent focus-visible:text-accent"
     >

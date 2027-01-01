@@ -1,3 +1,4 @@
+import ProgressFreshness from "@/components/viewer/ProgressFreshness";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ButtonLink from "@/components/ButtonLink";
@@ -100,7 +101,8 @@ export default async function WatchEpisodePage({ params, searchParams }: WatchEp
       : resumePosition(progress, content.runtimeSeconds);
   return (
     <ViewerFrame backHref={content.detailsHref} backLabel={content.detailsLabel}>
-      <SimulatedPlayer key={content.key} content={content} autoplay={autoplay === "1"} startAt={startAt} />
+      <ProgressFreshness scope={content.key} viewer />
+      <SimulatedPlayer key={`${content.key}:${startAt}`} content={content} autoplay={autoplay === "1"} startAt={startAt} />
     </ViewerFrame>
   );
 }

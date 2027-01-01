@@ -84,7 +84,7 @@ export default function MediaRow({
           {echoMark && <EchoWaveIcon className="size-4 text-accent" />}
         </h2>
         {viewAllHref && (
-          <Link href={viewAllHref} className="text-sm font-medium text-muted transition-colors hover:text-accent">
+          <Link prefetch={false} href={viewAllHref} className="text-sm font-medium text-muted transition-colors hover:text-accent">
             View All
           </Link>
         )}

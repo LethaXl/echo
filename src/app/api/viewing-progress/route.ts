@@ -1,7 +1,12 @@
 import { savePlaybackProgress } from "@/lib/viewing-progress/actions";
-import { validProgressSave, type ProgressSaveInput } from "@/lib/viewing-progress/model";
 
 export async function POST(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return Response.json({ ok: false }, { status: 403 });
+  }
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return Response.json({ ok: false }, { status: 415 });
+  }
   let body: unknown;
   try {
     body = await request.json();
@@ -9,9 +14,6 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 400 });
   }
 
-  const input = body as ProgressSaveInput;
-  if (!validProgressSave(input)) return Response.json({ ok: false }, { status: 400 });
-
-  const result = await savePlaybackProgress(input);
+  const result = await savePlaybackProgress(body);
   return Response.json(result, { status: result.ok ? 200 : 400 });
 }

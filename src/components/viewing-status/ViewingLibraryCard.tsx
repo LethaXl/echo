@@ -26,7 +26,7 @@ export default function ViewingLibraryCard({
   return (
     <div>
       <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-elevated">
-        <Link href={titleHref(item)} aria-label={`View ${item.title}`} className="group absolute inset-0">
+        <Link prefetch={false} href={titleHref(item)} aria-label={`View ${item.title}`} className="group absolute inset-0">
           {posterUrl ? (
             <Image src={posterUrl} alt="" fill sizes={POSTER_SIZES} className="object-cover transition duration-200 ease-out group-hover:scale-[1.02] group-hover:brightness-110" />
           ) : (
@@ -37,7 +37,7 @@ export default function ViewingLibraryCard({
           )}
         </Link>
         {showPlaybackAction && (
-          <Link
+          <Link prefetch={false}
             href={item.playback.href}
             className="absolute bottom-2.5 left-1/2 z-10 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1 rounded-md bg-background/55 px-2 py-1 text-[11px] font-medium text-foreground ring-1 ring-line/70 backdrop-blur-sm transition-colors hover:bg-background/70 hover:ring-accent/50 max-md:bottom-2 max-md:px-1.5 max-md:text-[10px]"
           >
@@ -48,7 +48,7 @@ export default function ViewingLibraryCard({
       </div>
       <div className="mt-2 flex items-center gap-2 max-md:mt-2.5 max-md:items-start">
         <div className="min-w-0 flex-1">
-          <Link href={titleHref(item)} className="block rounded-sm">
+          <Link prefetch={false} href={titleHref(item)} className="block rounded-sm">
             <h3 className="truncate text-sm leading-7 font-medium text-foreground max-md:leading-5" title={item.title}>
               {item.title}
             </h3>

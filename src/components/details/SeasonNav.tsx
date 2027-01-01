@@ -30,7 +30,7 @@ export default function SeasonNav({ showId, seasons, currentSeasonNumber }: Seas
         {seasons.map((season) => {
           const current = season.seasonNumber === currentSeasonNumber;
           return (
-            <Link
+            <Link prefetch={false}
               key={season.seasonNumber}
               href={seasonHref(showId, season.seasonNumber)}
               aria-current={current ? "page" : undefined}

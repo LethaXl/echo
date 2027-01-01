@@ -155,7 +155,7 @@ function episodeCode(seasonNumber: number, episodeNumber: number) {
 
 function UpNextCard({ upNext }: { upNext: UpNext }) {
   return (
-    <Link
+    <Link prefetch={false}
       href={upNext.href}
       className="group flex w-full max-w-sm items-center gap-3 rounded-lg bg-background/80 p-2 pr-4 text-left ring-1 ring-foreground/15 transition-colors hover:bg-surface hover:ring-accent/50"
     >
@@ -215,7 +215,7 @@ function FinishedPanel({
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-2.5">
           {replayButton("primary")}
-          <Link href={content.detailsHref} className={PANEL_BUTTON.secondary}>
+          <Link prefetch={false} href={content.detailsHref} className={PANEL_BUTTON.secondary}>
             {content.detailsLabel}
           </Link>
         </div>
@@ -229,7 +229,7 @@ function FinishedPanel({
         You finished <span className="font-medium text-foreground">{finishedName}</span>
       </p>
       <div className="flex items-center gap-4 rounded-xl bg-background/85 p-3 shadow-2xl ring-1 shadow-black/50 ring-foreground/15 backdrop-blur-sm">
-        <Link
+        <Link prefetch={false}
           href={upNext.href}
           tabIndex={-1}
           aria-hidden="true"
@@ -256,7 +256,7 @@ function FinishedPanel({
             {upNext.runtimeMinutes ? ` · ${formatRuntime(upNext.runtimeMinutes)}` : ""}
           </p>
           <div className="mt-3 flex gap-2 max-md:flex-wrap">
-            <Link href={upNext.href} className={PANEL_BUTTON.primary}>
+            <Link prefetch={false} href={upNext.href} className={PANEL_BUTTON.primary}>
               <SkipForwardIcon className="size-4" />
               Play next
             </Link>
@@ -343,7 +343,7 @@ export default function SimulatedPlayer({
         <ViewerBackdrop image={content.backdrop} />
       </div>
       {fullscreen && (
-        <Link href={content.detailsHref} className={`hidden text-foreground/90 ${styles.fullscreenBack}`}>
+        <Link prefetch={false} href={content.detailsHref} className={`hidden text-foreground/90 ${styles.fullscreenBack}`}>
           <ArrowLeftIcon className="size-4 shrink-0" />
           {isEpisode ? "Back to episodes" : "Back to title"}
         </Link>
@@ -437,7 +437,7 @@ export default function SimulatedPlayer({
 
           <div className={`ml-auto flex items-center gap-1 ${styles.extraControls}`}>
             {upNext && !completed && (
-              <Link
+              <Link prefetch={false}
                 href={upNext.href}
                 aria-label={`Next episode: ${upNext.name}`}
                 title={`Next: ${upNext.name}`}

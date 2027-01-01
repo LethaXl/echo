@@ -1,3 +1,4 @@
+import ProgressFreshness from "@/components/viewer/ProgressFreshness";
 import styles from "./TitleHero.module.css";
 import ButtonLink from "@/components/ButtonLink";
 import TitleWatchlist from "@/components/watchlist/TitleWatchlist";
@@ -42,6 +43,7 @@ export default async function TitleHero({
 
   return (
     <div className="grid items-start gap-10 max-md:grid-cols-[clamp(6rem,26vw,7rem)_minmax(0,1fr)] max-md:gap-x-4 max-md:gap-y-5 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-13 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-14">
+      {hasEchoPlus && <ProgressFreshness scope={`/${title.mediaType}/${title.tmdbId}`} />}
       <TmdbImage
         path={title.posterPath}
         size="w500"
@@ -101,7 +103,7 @@ export default async function TitleHero({
         <div className={`mt-6 flex flex-wrap items-center gap-3 ${styles.actions}`}>
           {/* US-32 Open the Simulated Viewer */}
           {!isGuest && (
-            <ButtonLink href={watchHref} size="lg" className={styles.primary}>
+            <ButtonLink prefetch={false} href={watchHref} size="lg" className={styles.primary}>
               <PlayIcon className="size-4" />
               {watchLabel}
             </ButtonLink>

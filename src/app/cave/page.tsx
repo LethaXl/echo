@@ -1,3 +1,4 @@
+import ProgressFreshness from "@/components/viewer/ProgressFreshness";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -53,7 +54,12 @@ async function CaveLibrary({ tab }: { tab: CaveTab }) {
   }
   if (tab === "watching" || tab === "completed") {
     const library = await getViewingLibrary(tab);
-    return library.ok ? <ViewingActivity key={access.userId} items={library.items} collection={tab} /> : <CaveDataError tab={tab} />;
+    return library.ok ? (
+      <>
+        <ProgressFreshness scope="cave" />
+        <ViewingActivity key={access.userId} items={library.items} collection={tab} />
+      </>
+    ) : <CaveDataError tab={tab} />;
   }
 
   const result = await getWatchlist();

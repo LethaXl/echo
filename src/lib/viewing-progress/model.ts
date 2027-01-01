@@ -79,14 +79,16 @@ export function episodeCode(seasonNumber: number, episodeNumber: number): string
   return `S${seasonNumber} E${episodeNumber}`;
 }
 
-export function validProgressSave(input: ProgressSaveInput): boolean {
+export function validProgressSave(value: unknown): value is ProgressSaveInput {
+  if (!value || typeof value !== "object") return false;
+  const input = value as ProgressSaveInput;
   if (!Number.isInteger(input.tmdbId) || input.tmdbId <= 0) return false;
   if (input.mediaType !== "movie" && input.mediaType !== "tv") return false;
   if (!Number.isInteger(input.positionSeconds) || input.positionSeconds < 0) return false;
   if (!Number.isInteger(input.durationSeconds) || input.durationSeconds <= 0) return false;
   if (input.positionSeconds > input.durationSeconds) return false;
   if (typeof input.completed !== "boolean") return false;
-  if (Number.isNaN(Date.parse(input.clientUpdatedAt))) return false;
+  if (typeof input.clientUpdatedAt !== "string" || Number.isNaN(Date.parse(input.clientUpdatedAt))) return false;
   if (input.mediaType === "movie") {
     return input.seasonNumber === null && input.episodeNumber === null;
   }
